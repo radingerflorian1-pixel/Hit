@@ -75,27 +75,61 @@ i.n{position:fixed;bottom:-40px;font:normal 28px serif;color:var(--ac);opacity:.
 @keyframes burst{from{opacity:1}to{opacity:0;transform:scale(18)}}
 @keyframes zoom{from{opacity:0;transform:scale(.4) rotate(-8deg)}}#play{animation:zoom .6s cubic-bezier(.2,1.4,.4,1) both}
 @media(prefers-reduced-motion:reduce){.w{display:none}#play{animation:none}}
+
+#top button{width:54px;height:54px;font-size:1.6rem}h1{padding:0 122px 0 0;text-align:left;min-height:50px}
+#stats{text-align:center;font-weight:600;opacity:.8;margin:6px}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;position:sticky;top:env(safe-area-inset-top);z-index:6;background:var(--bg);padding:6px 0;border-radius:18px}
+#tabs button{margin:0;padding:10px 0;font-size:.72rem;min-width:0;border:1px solid var(--line)}#tabs span{display:block;font-size:1.6rem}
+#admin h2{font-size:1.4rem}#admin input:not([type=checkbox]),#admin select{font-size:1.1rem;padding:14px}
+#admin .p button:not(.ph,.del){font-size:1.1rem;padding:15px 22px}#admin [data-t="1"] .c button,#admin [data-t="4"]>button{width:auto}
+#admin [data-t="0"]>button,#admin [data-t="2"]>button,#admin [data-t="4"]>button{width:100%;margin:6px 0}
+@media(max-width:899px){h1{font-size:1.5rem}#admin [data-t="0"] input,#admin [data-t="0"] select{padding:11px;font-size:1rem}}
+@media(min-width:900px){h1{text-align:center;padding:0}#tabs span{display:inline;margin-right:8px}#tabs button{font-size:1.05rem;padding:14px}}
+
+#top{left:10px;right:10px;justify-content:space-between;pointer-events:none}#top button{pointer-events:auto}
+h1{text-align:center;padding:0 64px;min-height:54px;display:flex;align-items:center;justify-content:center}
+button{background:linear-gradient(90deg,var(--ac),#ff4d9d,var(--ac));background-size:300% 100%;animation:grad 6s linear infinite alternate}
+#menu>:first-child{animation:in .5s both,float 3s ease-in-out .6s infinite,grad 6s linear infinite alternate}
+#tabs .on{background:linear-gradient(90deg,var(--ac),#ff4d9d,var(--ac));background-size:300% 100%;animation:grad 6s linear infinite alternate}
+#own{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}#own>div{position:relative}
+#own .ph{width:80px;height:80px;padding:0;margin:0;animation:none}#own .del{position:absolute;top:-6px;right:-6px;width:32px;height:32px;padding:0;margin:0;font-size:1rem;border-radius:50%}
+@media(prefers-reduced-motion:reduce){button,#tabs .on,#menu>:first-child{animation:none!important}}
+
+#tabs{grid-template-columns:repeat(3,1fr)}@media(min-width:900px){#tabs{grid-template-columns:repeat(6,1fr)}}
+#how{animation:in .4s both;max-width:600px;margin:12px auto}.step{border-bottom:1px solid var(--line);padding:10px 0;font-size:1.1rem}.step img{max-width:100%;max-height:320px;border-radius:14px;display:block;margin:8px auto}
+textarea{font:inherit;box-sizing:border-box;width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+body:has(#menu:not([hidden])) #menu>button{margin:8px 0}
+
+body:has(#play:not([hidden])) nav,body:has(#play:not([hidden])) #top{display:none}
+#back{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:9;width:54px;height:54px;padding:0;margin:0;border-radius:50%;font-size:1.7rem}
+#play{animation-fill-mode:backwards}
+
+body:has(#how:not([hidden])) nav,body:has(#how:not([hidden])) #top{display:none}
+.back{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:9;width:54px;height:54px;padding:0;margin:0;border-radius:50%;font-size:1.7rem}
+#how{animation-fill-mode:backwards;backdrop-filter:none}
 </style></head><body><div id="top"><button onclick="mode()" id="mb" aria-label="Hell oder dunkel">☾</button><button onclick="login()" aria-label="Einstellungen">⚙</button></div><div id="load"><div></div><p>Lädt …</p></div><main>
 <h1 id="title">Jahresklang</h1>
-<nav><button onclick="toMenu()">☰ Menü</button><button onclick="play()">▶ Spielen</button></nav>
+<nav><button onclick="toMenu()">☰ Menü</button><button onclick="play()">▶ Spielen</button><button onclick="how()">❓ Wie spiele ich?</button></nav>
 <section id="menu" hidden><button onclick="play()">▶ Spielen</button>
-</section>
-<section id="play" style="text-align:center"><p id="hint">Scanne eine Karte</p><button id="go" onclick="scan()">Karte scannen</button><video id="v" playsinline hidden></video><p id="msg" role="status"></p>
+<button onclick="how()">❓ Wie spiele ich?</button><p id="ver" style="text-align:center;opacity:.6"></p></section>
+<section id="how" class="p" hidden></section>
+<section id="play" style="text-align:center"><button id="back" onclick="toMenu()" aria-label="Zurück zum Menü">←</button><p id="hint">Scanne eine Karte</p><button id="go" onclick="scan()">Karte scannen</button><video id="v" playsinline hidden></video><p id="msg" role="status"></p>
 <div id="box"><div id="yt"></div><div id="cover">♪</div></div>
 <button onclick="player&&player.playVideo()">Abspielen</button><button onclick="player&&player.pauseVideo()">Pause</button></section>
 <div id="lock" class="p" hidden><h2>Anmelden</h2>
 <div id="setup"><input id="owner" autocapitalize="off" autocorrect="off" placeholder="GitHub-Benutzername"><input id="repo" autocapitalize="off" autocorrect="off" placeholder="Name des Repositorys"><input id="token" type="password" placeholder="GitHub-Token"></div>
 <input id="code" type="password" placeholder="Dein Code (mind. 8 Zeichen)"><label><input id="stay" type="checkbox" checked style="width:auto"> Auf diesem Gerät angemeldet bleiben</label><button onclick="unlock()">Entsperren</button><button onclick="localStorage.removeItem('login');localStorage.removeItem('gh');gh=null;login()">Neu einrichten</button></div>
 <div id="admin" hidden>
-<div id="tabs"><button onclick="tab(0)">Neu</button><button onclick="tab(1)">Karten</button><button onclick="tab(2)">Kategorien</button><button onclick="tab(3)">Design</button><button onclick="tab(4)">Speichern</button></div>
+<p id="stats"></p><div id="tabs"><button onclick="tab(0)"><span>➕</span>Neu</button><button onclick="tab(1)"><span>🎴</span>Karten</button><button onclick="tab(2)"><span>📁</span>Kategorien</button><button onclick="tab(3)"><span>🎨</span>Design</button><button onclick="tab(4)"><span>💾</span>Speichern</button><button onclick="tab(5)"><span>❓</span>Anleitung</button></div>
 <div class="p" data-t="0"><h2 id="h">Neue Karte</h2><input id="url" placeholder="YouTube-Link"><input id="name" placeholder="Titel"><input id="who" placeholder="Interpret oder Komponist"><input id="year" type="number" placeholder="Jahr">
 <select id="cat"></select><div id="prev"></div><button onclick="add()">Karte übernehmen</button></div>
 <div class="p" data-t="2"><h2>Kategorie erstellen</h2><input id="cname" placeholder="Name, z. B. Austropop"><select id="tpl"></select>
 <label>Eigene Vorlage hochladen (einmal)<input type="file" accept="image/*" onchange="upload(this)"></label><button onclick="addCat()">Kategorie speichern</button><button onclick="delCat()">Ausgewählte Kategorie (Neu) löschen</button></div>
 <div class="p" data-t="1"><h2>Alle Karten</h2><input id="q" placeholder="Suchen" oninput="list()"><select id="filter" onchange="list()"></select><div id="list"></div></div>
+<div class="p" data-t="5"><h2>Wie spiele ich?</h2><div id="edit"></div><button onclick="steps().push({t:'',img:''});changed()">+ Schritt hinzufügen</button><p>Danach bei Speichern auf GitHub speichern.</p></div>
 <div class="p" data-t="3"><h2>Design</h2><label>Name<input data-u="title"></label><label>Text beim Spielen<input data-u="hint"></label><label>Text auf dem Scan-Knopf<input data-u="go"></label>
-<label>Hintergrund<input type="color" data-u="bg"></label><label>Knöpfe<input type="color" data-u="ac"></label><label>Felder<input type="color" data-u="card"></label><label>Hintergrund</label><div id="bgs"></div><label>Eigenes Foto<input type="file" accept="image/*" onchange="photo(this)"></label><label>App-Icon ändern<input type="file" accept="image/*" onchange="setIcon(this)"></label><img id="ico" src="icon.png" alt="App-Icon" width="96" style="border-radius:22px;display:block;margin:6px auto"><p id="is" role="status"></p><button onclick="data.ui={};changed()">Zurücksetzen</button></div>
-<div class="p" data-t="4"><h2>Speichern und drucken</h2><button onclick="publish()">Auf GitHub speichern</button><p id="state" role="status"></p>
+<label>Hintergrund<input type="color" data-u="bg"></label><label>Knöpfe<input type="color" data-u="ac"></label><label>Felder<input type="color" data-u="card"></label><label>Hintergrund</label><div id="bgs"></div><div id="own"></div><label>Eigenes Foto<input type="file" accept="image/*" onchange="photo(this)"></label><label>App-Icon ändern<input type="file" accept="image/*" onchange="setIcon(this)"></label><img id="ico" src="icon.png" alt="App-Icon" width="96" style="border-radius:22px;display:block;margin:6px auto"><p id="is" role="status"></p><button onclick="data.ui={};changed()">Zurücksetzen</button></div>
+<div class="p" data-t="4"><h2>Speichern und drucken</h2><label>Version<input data-u="version" placeholder="z. B. 1.0"></label><p id="when"></p><button onclick="publish()">Auf GitHub speichern</button><button onclick="if(confirm('Nicht gespeicherte Änderungen auf diesem Gerät verwerfen?')){localStorage.removeItem('draft');location.reload()}">Stand von GitHub laden</button><p id="state" role="status"></p>
 <input id="size" type="number" value="65" min="30" max="65" aria-label="Kartengröße in mm"><input id="dx" type="number" value="0" step="0.5" aria-label="Rückseite verschieben in mm">
 <button onclick="pdf()">PDF zum Drucken</button><button onclick="png()">Bilder für Cricut</button><h2>Gerät</h2><button onclick="logout()">Abmelden</button><h2>Handy verbinden</h2><button onclick="phone()">QR-Code zeigen</button><div id="qr" hidden></div></div>
 </div></main>
@@ -106,7 +140,7 @@ let data={ui:{},cards:[],cats:[{name:'Allgemein',tpl:'Sonnenuntergang'}],tpls:{}
 function adopt(d){if(!d||!d.cards)return;d.ui=d.ui||{};d.tpls=d.tpls||{};d.cats=d.cats||[];
  if(d.front){d.tpls['Meine alte Vorlage']=d.front;d.cats.push({name:'Allgemein',tpl:'Meine alte Vorlage'})}delete d.front;delete d.back;
  if(!d.cats.length)d.cats=[{name:'Allgemein',tpl:'Sonnenuntergang'}];d.cards.forEach(c=>c.cat=c.cat||d.cats[0].name);data=d}
-function show(id){stop();for(const s of['menu','play','lock','admin'])$(s).hidden=s!=id;$('qr').hidden=true}
+function show(id){stop();for(const s of['how','menu','play','lock','admin'])$(s).hidden=s!=id;$('qr').hidden=true}
 function logout(){localStorage.removeItem('gh');gh=null;show('lock');$('setup').hidden=!!localStorage.login}
 async function login(){if(gh)return show('admin');
  if(localStorage.gh){gh=JSON.parse(localStorage.gh);show('admin');tab(0);refresh();
@@ -127,12 +161,12 @@ async function unlock(){const code=$('code').value,old=localStorage.login;if(cod
   localStorage.login=JSON.stringify({salt:b(salt),iv:b(iv),data:b(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(code,salt),enc.encode(JSON.stringify(gh))))})}
  if($('stay').checked)localStorage.gh=JSON.stringify(gh);$('code').value=$('token').value='';show('admin');tab(0);refresh()}
 function changed(){dirty=true;try{localStorage.draft=JSON.stringify(data)}catch(e){}$('state').textContent='Noch nicht auf GitHub gespeichert.';refresh()}
-async function publish(){try{const r=await api();if(!r.ok&&r.status!=404)throw 0;const sha=r.ok?(await r.json()).sha:undefined;
- const content=await new Promise(ok=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]);f.readAsDataURL(new Blob([JSON.stringify(data)]))});
+async function publish(){const before=data.saved;try{const r=await api();if(!r.ok&&r.status!=404)throw 0;const sha=r.ok?(await r.json()).sha:undefined;
+ data.saved=new Date().toISOString();const content=await new Promise(ok=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]);f.readAsDataURL(new Blob([JSON.stringify(data)]))});
  const p=await api(undefined,{method:'PUT',body:JSON.stringify({message:'Karten aktualisiert',content,sha})});if(!p.ok)throw 0;
- dirty=false;localStorage.removeItem('draft');$('state').textContent='Gespeichert.'}catch(e){$('state').textContent='Speichern fehlgeschlagen. Prüfe Internet und Token.'}}
+ dirty=false;localStorage.removeItem('draft');$('state').textContent='✅ Auf GitHub gespeichert. Online in ein paar Minuten.';refresh()}catch(e){data.saved=before;$('state').textContent='Speichern fehlgeschlagen. Prüfe Internet und Token.'}}
 function opts(el,names,all){const v=el.value;el.replaceChildren(...(all?[new Option('Alle Kategorien','')]:[]),...names.map(n=>new Option(n,n)));if([...el.options].some(o=>o.value==v))el.value=v}
-function refresh(){apply();const n=data.cats.map(c=>c.name);opts($('cat'),n);opts($('filter'),n,true);opts($('tpl'),[...Object.keys(BUILT),...Object.keys(data.tpls)]);list();preview()}
+function refresh(){apply();$('stats').textContent=`${data.cards.length} Karten · ${data.cats.length} Kategorien`+(dirty?' · nicht gespeichert':'');const n=data.cats.map(c=>c.name);opts($('cat'),n);opts($('filter'),n,true);opts($('tpl'),[...Object.keys(BUILT),...Object.keys(data.tpls)]);list();preview()}
 const load=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=s});
 async function draw(c,side){const k=document.createElement('canvas');k.width=k.height=800;const x=k.getContext('2d');
  const t=(data.cats.find(a=>a.name==c.cat)||data.cats[0]).tpl;
@@ -173,8 +207,8 @@ async function scan(){stop();try{stream=await navigator.mediaDevices.getUserMedi
 function start(id){$('msg').textContent='Erkannt. Tippe auf Abspielen.';if(player)return player.cueVideoById(id);
  window.onYouTubeIframeAPIReady=()=>player=new YT.Player('yt',{width:220,height:220,videoId:id,playerVars:{playsinline:1,controls:0}});
  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s)}
-const DEF={title:'Jahresklang',hint:'Scanne eine Karte',go:'Karte scannen',bg:'#17112e',ac:'#ff4d6d',card:'#261d47'};
-function apply(){const s={...DEF,...data.ui};document.documentElement.style.setProperty('--img',s.img||'none');$('mb').textContent=document.documentElement.dataset.mode=='light'?'☀':'☾';for(const k of['title','hint','go'])$(k).textContent=s[k];document.title=s.title;
+const DEF={version:'',title:'Jahresklang',hint:'Scanne eine Karte',go:'Karte scannen',bg:'#17112e',ac:'#ff4d6d',card:'#261d47'};
+function apply(){const s={...DEF,...data.ui};document.documentElement.style.setProperty('--img',s.img||'none');stamp();editor();photos();$('mb').textContent=document.documentElement.dataset.mode=='light'?'☀':'☾';for(const k of['title','hint','go'])$(k).textContent=s[k];document.title=s.title;
  const root=document.documentElement;for(const k of['bg','ac','card'])data.ui[k]&&(k=='ac'||root.dataset.mode!='light')?root.style.setProperty('--'+k,data.ui[k]):root.style.removeProperty('--'+k);
  document.querySelectorAll('[data-u]').forEach(e=>{if(e!=document.activeElement)e.value=s[e.dataset.u]})}
 document.querySelectorAll('[data-u]').forEach(e=>e.addEventListener('change',()=>{data.ui[e.dataset.u]=e.value;changed()}));
@@ -191,6 +225,10 @@ if(location.hash.startsWith('#l=')){try{localStorage.login=atob(location.hash.sl
 const BGS=['none','linear-gradient(160deg,#ff4d6d55,#7209b766)','linear-gradient(160deg,#118ab266,#06d6a055)','linear-gradient(160deg,#ffd16666,#ef476f55)','repeating-radial-gradient(circle at 50% 0,#8883 0 2px,#0000 2px 28px)'];
 for(const g of BGS){const e=document.createElement('button');e.style.background=g=='none'?'var(--card)':g;e.setAttribute('aria-label','Hintergrund wählen');e.onclick=()=>setBg(g);$('bgs').append(e)}
 function setBg(g){data.ui.img=g;changed()}
+function photos(){data.photos=data.photos||[];const cur=data.ui.img;if(cur&&cur.startsWith('url(')&&!data.photos.includes(cur))data.photos.push(cur);
+ $('own').replaceChildren(...data.photos.map(p=>{const d=document.createElement('div'),a=document.createElement('button'),x=document.createElement('button');
+ a.style.background=p+' center/cover';a.className='ph';a.setAttribute('aria-label','Foto verwenden');a.onclick=()=>setBg(p);
+ x.textContent='✕';x.className='del';x.setAttribute('aria-label','Foto löschen');x.onclick=()=>{if(!confirm('Foto löschen?'))return;data.photos=data.photos.filter(q=>q!=p);if(data.ui.img==p)delete data.ui.img;changed()};d.append(a,x);return d}))}
 let lt;function toMenu(){clearTimeout(lt);$('load').hidden=false;lt=setTimeout(()=>{show('menu');$('load').hidden=true},600)}
 let ac;function whoosh(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime,n=ac.createBuffer(1,ac.sampleRate*.8,ac.sampleRate),d=n.getChannelData(0);
  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=n;f.type='bandpass';f.Q.value=1.4;
@@ -204,6 +242,15 @@ async function setIcon(el){const f=el.files[0];if(!f||!gh)return;const say=t=>$(
  const r=await fetch(url,{headers,cache:'no-store'});if(!r.ok&&r.status!=404)throw 0;const sha=r.ok?(await r.json()).sha:undefined;
  const p=await fetch(url,{method:'PUT',headers,body:JSON.stringify({message:'Neues Icon',content:png.split(',')[1],sha})});if(!p.ok)throw 0;
  $('ico').src=png;say('Gespeichert. In ein paar Minuten ist es online.')}catch(e){say('Icon konnte nicht gespeichert werden.')}el.value=''}
+function steps(){return data.how=data.how||[{t:'Drückt auf Spielen und scannt den QR-Code einer Karte.',img:''},{t:'Hört zu und legt die Karte in eure Zeitleiste: früher links, später rechts.',img:''},{t:'Dreht die Karte um. Stimmt das Jahr, dürft ihr sie behalten.',img:''},{t:'Wer zuerst 10 Karten hat, gewinnt.',img:''}];}
+function how(){$('how').replaceChildren(Object.assign(document.createElement('button'),{className:'back',textContent:'←',ariaLabel:'Zurück zum Menü',onclick:toMenu}),Object.assign(document.createElement('h2'),{textContent:'Wie spiele ich?'}),...steps().map((s,n)=>{const d=document.createElement('div'),p=document.createElement('p');d.className='step';p.textContent=`${n+1}. ${s.t}`;d.append(p);if(s.img)d.append(Object.assign(document.createElement('img'),{src:s.img,alt:'Bild zu Schritt '+(n+1)}));return d}));show('how')}
+function editor(){$('edit').replaceChildren(...steps().map((s,n)=>{const d=document.createElement('div'),t=document.createElement('textarea'),f=document.createElement('input');d.className='step';t.value=s.t;t.rows=3;t.placeholder='Text für diesen Schritt';t.onchange=()=>{s.t=t.value;changed()};
+ f.type='file';f.accept='image/*';f.onchange=async()=>{if(!f.files[0])return;try{const i=await load(URL.createObjectURL(f.files[0])),q=Math.min(1,800/Math.max(i.width,i.height)),k=document.createElement('canvas');k.width=i.width*q;k.height=i.height*q;const x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,k.width,k.height);x.drawImage(i,0,0,k.width,k.height);s.img=k.toDataURL('image/jpeg',.75);changed()}catch(e){alert('Bild kann nicht gelesen werden')}};
+ d.append(t);if(s.img)d.append(Object.assign(document.createElement('img'),{src:s.img,alt:''}));d.append(f);
+ const btn=(name,fn)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{fn();changed()};d.append(b)};
+ if(n)btn('↑ Nach oben',()=>data.how.splice(n-1,2,s,data.how[n-1]));if(s.img)btn('Bild entfernen',()=>s.img='');btn('Schritt löschen',()=>{if(confirm('Schritt löschen?'))data.how.splice(n,1)});return d}))}
+function stamp(){const v=data.ui.version?'Version '+data.ui.version:'',t=data.saved?new Date(data.saved).toLocaleString('de-AT',{dateStyle:'medium',timeStyle:'short'}):'';
+ $('ver').textContent=v;$('when').textContent=t?'Zuletzt auf GitHub gespeichert: '+t:'Noch kein Speicherzeitpunkt vorhanden.'}
 function mode(){const r=document.documentElement;r.dataset.mode=localStorage.mode=r.dataset.mode=='light'?'dark':'light';apply()}
 async function photo(el){const f=el.files[0];if(!f)return;try{const i=await load(URL.createObjectURL(f)),s=Math.min(1,1200/Math.max(i.width,i.height)),k=document.createElement('canvas');k.width=i.width*s;k.height=i.height*s;k.getContext('2d').drawImage(i,0,0,k.width,k.height);setBg(`url(${k.toDataURL('image/jpeg',.7)})`)}catch(e){alert('Bild kann nicht gelesen werden')}}
 document.documentElement.dataset.mode=localStorage.mode||'dark';apply();

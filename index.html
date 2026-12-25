@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jahresklang</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<style>
+body{font:16px "DM Sans",sans-serif;margin:0;background:#231942;color:#231942}
+main{max-width:900px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1{font:2.4rem Bungee,sans-serif;color:#ffd166;margin:8px 0}h2{font:1.2rem Bungee,sans-serif;margin:0 0 8px}
+section,.p{background:#fff8ee;border-radius:20px;padding:20px;margin:14px 0}
+button{font:700 1rem "DM Sans",sans-serif;border:0;border-radius:99px;padding:11px 20px;margin:4px;background:#ef476f;color:#fff;cursor:pointer}
+input,select{font:inherit;box-sizing:border-box;width:100%;padding:11px;margin:4px 0;border:2px solid #d9cfe8;border-radius:10px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.c{background:#fff;border-radius:14px;padding:10px;text-align:center}.c canvas,#prev canvas{width:48%;margin:1%;border-radius:8px}
+#prev{max-width:420px;margin:auto}[hidden]{display:none!important}video{width:100%}
+#box{position:relative;width:220px;height:220px;margin:16px auto;overflow:hidden;border-radius:50%}
+#cover{position:absolute;inset:0;background:repeating-radial-gradient(circle,#111 0 4px,#333 4px 6px);color:#ffd166;display:grid;place-items:center;font-size:4rem}
+</style></head><body><main>
+<header><h1>Jahresklang</h1><div><button onclick="show('play')">Spielen</button><button onclick="login()">Admin</button></div></header>
+<section id="play" style="text-align:center"><button onclick="scan()">Karte scannen</button><video id="v" playsinline hidden></video><p id="msg" role="status"></p>
+<div id="box"><div id="yt"></div><div id="cover">♪</div></div>
+<button onclick="player&&player.playVideo()">Abspielen</button><button onclick="player&&player.pauseVideo()">Pause</button></section>
+<div id="lock" class="p" hidden><h2>Admin</h2>
+<div id="setup"><input id="owner" placeholder="GitHub-Benutzername"><input id="repo" placeholder="Name des Repositorys"><input id="token" type="password" placeholder="GitHub-Token"></div>
+<input id="code" type="password" placeholder="Dein Code (mind. 8 Zeichen)"><button onclick="unlock()">Entsperren</button><button onclick="localStorage.removeItem('login');login()">Neu einrichten</button></div>
+<div id="admin" hidden>
+<div class="p"><h2 id="h">Neue Karte</h2><input id="url" placeholder="YouTube-Link"><input id="name" placeholder="Titel"><input id="who" placeholder="Interpret oder Komponist"><input id="year" type="number" placeholder="Jahr">
+<select id="cat"></select><div id="prev"></div><button onclick="add()">Karte übernehmen</button></div>
+<div class="p"><h2>Kategorie erstellen</h2><input id="cname" placeholder="Name, z. B. Austropop"><select id="tpl"></select>
+<label>Eigene Vorlage hochladen (einmal)<input type="file" accept="image/*" onchange="upload(this)"></label><button onclick="addCat()">Kategorie speichern</button></div>
+<div class="p"><h2>Alle Karten</h2><input id="q" placeholder="Suchen" oninput="list()"><select id="filter" onchange="list()"></select><div id="list"></div></div>
+<div class="p"><h2>Speichern und drucken</h2><button onclick="publish()">Auf GitHub speichern</button><p id="state" role="status"></p>
+<input id="size" type="number" value="65" min="30" max="65" aria-label="Kartengröße in mm"><input id="dx" type="number" value="0" step="0.5" aria-label="Rückseite verschieben in mm">
+<button onclick="pdf()">PDF zum Drucken</button><button onclick="png()">Bilder für Cricut</button></div>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const BUILT={Sonnenuntergang:['#ef476f','#ffd166'],Meer:['#118ab2','#06d6a0'],Nacht:['#231942','#5e548e'],Wald:['#1b4332','#95d5b2'],Gold:['#8a5a00','#ffd166'],Disco:['#7209b7','#f72585']};
+let data={cards:[],cats:[{name:'Allgemein',tpl:'Sonnenuntergang'}],tpls:{}},gh,edit=null,player,stream,dirty=false;
+function adopt(d){if(!d||!d.cards)return;d.tpls=d.tpls||{};d.cats=d.cats||[];
+ if(d.front){d.tpls['Meine alte Vorlage']=d.front;d.cats.push({name:'Allgemein',tpl:'Meine alte Vorlage'})}delete d.front;delete d.back;
+ if(!d.cats.length)d.cats=[{name:'Allgemein',tpl:'Sonnenuntergang'}];d.cards.forEach(c=>c.cat=c.cat||d.cats[0].name);data=d}
+function show(id){stop();for(const s of['play','lock','admin'])$(s).hidden=s!=id}
+function login(){if(gh)return show('admin');show('lock');$('setup').hidden=!!localStorage.login}
+const enc=new TextEncoder,b=a=>btoa(String.fromCharCode(...new Uint8Array(a))),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function key(code,salt){const k=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+const api=(accept='application/vnd.github+json',o={})=>fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/karten.json`,{cache:'no-store',...o,headers:{Authorization:'Bearer '+gh.token,Accept:accept}});
+async function unlock(){const code=$('code').value,old=localStorage.login;if(code.length<8)return alert('Der Code braucht mindestens 8 Zeichen');
+ try{if(old){const o=JSON.parse(old);gh=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(o.iv)},await key(code,u(o.salt)),u(o.data))))}
+ else gh={owner:$('owner').value.trim(),repo:$('repo').value.trim(),token:$('token').value.trim()}}catch(e){return alert('Falscher Code')}
+ const r=await api('application/vnd.github.raw+json').catch(()=>null);
+ if(!r||!(r.ok||r.status==404)){gh=null;return alert('GitHub-Zugang klappt nicht')}
+ if(r.ok&&!dirty)adopt(await r.json());
+ if(!old){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  localStorage.login=JSON.stringify({salt:b(salt),iv:b(iv),data:b(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(code,salt),enc.encode(JSON.stringify(gh))))})}
+ $('code').value=$('token').value='';show('admin');refresh()}
+function changed(){dirty=true;try{localStorage.draft=JSON.stringify(data)}catch(e){}$('state').textContent='Noch nicht auf GitHub gespeichert.';refresh()}
+async function publish(){try{const r=await api();if(!r.ok&&r.status!=404)throw 0;const sha=r.ok?(await r.json()).sha:undefined;
+ const content=await new Promise(ok=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]);f.readAsDataURL(new Blob([JSON.stringify(data)]))});
+ const p=await api(undefined,{method:'PUT',body:JSON.stringify({message:'Karten aktualisiert',content,sha})});if(!p.ok)throw 0;
+ dirty=false;localStorage.removeItem('draft');$('state').textContent='Gespeichert.'}catch(e){$('state').textContent='Speichern fehlgeschlagen. Prüfe Internet und Token.'}}
+function opts(el,names,all){const v=el.value;el.replaceChildren(...(all?[new Option('Alle Kategorien','')]:[]),...names.map(n=>new Option(n,n)));if([...el.options].some(o=>o.value==v))el.value=v}
+function refresh(){const n=data.cats.map(c=>c.name);opts($('cat'),n);opts($('filter'),n,true);opts($('tpl'),[...Object.keys(BUILT),...Object.keys(data.tpls)]);list();preview()}
+const load=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=s});
+async function draw(c,side){const k=document.createElement('canvas');k.width=k.height=800;const x=k.getContext('2d');
+ const t=(data.cats.find(a=>a.name==c.cat)||data.cats[0]).tpl;
+ if(data.tpls[t])x.drawImage(await load(data.tpls[t]),0,0,800,800);else{const[a,z]=BUILT[t]||BUILT.Nacht,g=x.createLinearGradient(0,0,800,800);g.addColorStop(0,a);g.addColorStop(1,z);x.fillStyle=g;x.fillRect(0,0,800,800);
+  x.strokeStyle='#fff4';x.lineWidth=10;for(let r=300;r<600;r+=50){x.beginPath();x.arc(400,400,r,0,7);x.stroke()}}
+ x.fillStyle='#fff';
+ if(side=='f'){const q=qrcode(0,'M');q.addData('https://youtu.be/'+c.id);q.make();const n=q.getModuleCount(),m=Math.floor(420/n),o=(800-n*m)/2;
+  x.fillRect(o-4*m,o-4*m,(n+8)*m,(n+8)*m);x.fillStyle='#000';for(let r=0;r<n;r++)for(let s=0;s<n;s++)if(q.isDark(r,s))x.fillRect(o+s*m,o+r*m,m,m)}
+ else{x.fillRect(60,160,680,480);x.fillStyle='#231942';x.textAlign='center';x.font='190px Bungee,sans-serif';x.fillText(c.year,400,400,620);
+  x.font='bold 46px sans-serif';x.fillText(c.name,400,480,620);x.font='40px sans-serif';x.fillText(c.who,400,540,620);x.fillText(c.cat,400,605,620)}
+ return k}
+const form=()=>({id:($('url').value.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)||[])[1],name:$('name').value,who:$('who').value,year:$('year').value,cat:$('cat').value});
+let turn=0;async function preview(){const c=form(),n=++turn;const k=[await draw({...c,id:c.id||'xxxxxxxxxxx'},'f'),await draw(c,'b')];if(n==turn)$('prev').replaceChildren(...k)}
+['url','name','who','year','cat'].forEach(i=>$(i).addEventListener('input',preview));
+function add(){const c=form();if(!c.id||!c.year)return alert('YouTube-Link und Jahr fehlen');
+ const n=data.cards.indexOf(edit);if(n<0)data.cards.push(c);else data.cards[n]=c;edit=null;$('h').textContent='Neue Karte';['url','name','who','year'].forEach(i=>$(i).value='');changed()}
+const shown=()=>data.cards.filter(c=>(!$('filter').value||c.cat==$('filter').value)&&`${c.name} ${c.who} ${c.year}`.toLowerCase().includes($('q').value.toLowerCase()));
+async function list(){const boxes=shown().map(c=>{const d=document.createElement('div');d.className='c';const p=document.createElement('p');p.textContent=`${c.year} ${c.name}`;d.append(p);
+ const btn=(t,f)=>{const e=document.createElement('button');e.textContent=t;e.onclick=f;d.append(e)};
+ btn('Ändern',()=>{edit=c;$('url').value='https://youtu.be/'+c.id;for(const i of['name','who','year','cat'])$(i).value=c[i];$('h').textContent='Karte ändern';$('h').scrollIntoView();preview()});
+ btn('Löschen',()=>{if(confirm('Karte löschen?')){data.cards.splice(data.cards.indexOf(c),1);changed()}});
+ (async()=>d.prepend(await draw(c,'f'),await draw(c,'b')))();return d});$('list').replaceChildren(...boxes)}
+function addCat(){const name=$('cname').value.trim();if(!name)return;const c=data.cats.find(a=>a.name==name);if(c)c.tpl=$('tpl').value;else data.cats.push({name,tpl:$('tpl').value});$('cname').value='';changed();$('cat').value=name;preview()}
+async function upload(el){const f=el.files[0];if(!f)return;try{const i=await load(URL.createObjectURL(f)),k=document.createElement('canvas'),s=Math.min(i.width,i.height);k.width=k.height=800;
+ k.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,800,800);const n=f.name.replace(/\.\w+$/,'');data.tpls[n]=k.toDataURL('image/jpeg',.8);changed();$('tpl').value=n}catch(e){alert('Bild kann nicht gelesen werden')}}
+async function pdf(){const cards=shown(),s=+$('size').value;if(!cards.length)return alert('Keine Karten ausgewählt');if(!(s>=30&&s<=65))return alert('Größe: 30 bis 65 mm');
+ const d=new jspdf.jsPDF({unit:'mm',format:'a4'}),left=(210-3*s)/2,top=(297-4*s)/2;
+ for(let p=0;p<cards.length;p+=12)for(const side of['f','b']){if(p||side=='b')d.addPage();
+  for(const[n,c]of cards.slice(p,p+12).entries()){const col=side=='f'?n%3:2-n%3;d.addImage((await draw(c,side)).toDataURL('image/jpeg',.92),'JPEG',left+col*s+(side=='b'?+$('dx').value:0),top+Math.floor(n/3)*s,s,s)}}
+ d.save('karten.pdf')}
+async function png(){const cards=shown();for(let p=0;p<cards.length;p+=6)for(const side of['f','b']){const k=document.createElement('canvas');k.width=1648;k.height=2496;
+ for(const[n,c]of cards.slice(p,p+6).entries())k.getContext('2d').drawImage(await draw(c,side),(side=='f'?n%2:1-n%2)*848,Math.floor(n/2)*848);
+ const a=document.createElement('a');a.href=k.toDataURL();a.download=`blatt${p/6+1}-${side=='f'?'vorne':'hinten'}.png`;a.click()}}
+function stop(){stream&&stream.getTracks().forEach(t=>t.stop());stream=null;$('v').hidden=true;player&&player.pauseVideo&&player.pauseVideo()}
+async function scan(){stop();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){$('msg').textContent='Bitte Kamera erlauben.';return}
+ const v=$('v');v.srcObject=stream;v.hidden=false;await v.play();const k=document.createElement('canvas'),x=k.getContext('2d',{willReadFrequently:true});
+ (function tick(){if(!stream)return;if(v.videoWidth){k.width=v.videoWidth;k.height=v.videoHeight;x.drawImage(v,0,0);const r=jsQR(x.getImageData(0,0,k.width,k.height).data,k.width,k.height),m=r&&r.data.match(/youtu\.be\/([\w-]{11})/);if(m){stop();return start(m[1])}}requestAnimationFrame(tick)})()}
+function start(id){$('msg').textContent='Erkannt. Tippe auf Abspielen.';if(player)return player.cueVideoById(id);
+ window.onYouTubeIframeAPIReady=()=>player=new YT.Player('yt',{width:220,height:220,videoId:id,playerVars:{playsinline:1,controls:0}});
+ const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s)}
+try{if(localStorage.draft){adopt(JSON.parse(localStorage.draft));dirty=true}else adopt(JSON.parse(localStorage.bm||'null'))}catch(e){}
+</script></body></html>

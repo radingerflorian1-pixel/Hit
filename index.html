@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17112e"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Jahresklang</title>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17112e"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Jahresklang</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Bungee&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
@@ -27,13 +27,63 @@ nav button{flex:1}#tabs{overflow-x:auto}#tabs button{flex:1;background:var(--car
 @media(min-width:900px){main{max-width:1200px;padding-left:240px}nav{top:0;right:auto;width:190px;flex-direction:column;justify-content:center}nav button{flex:0}
 #play{max-width:600px;margin:auto}[data-t="0"]:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;align-content:start}
 [data-t="0"] h2{grid-column:1/-1}#prev{grid-column:2;grid-row:2/span 6;max-width:none;width:100%;align-self:center}[data-t="0"]>:not(h2,#prev){grid-column:1}}
-</style></head><body><main>
+:root[data-mode=light]{--bg:#f6f2ff;--card:#fff;--tx:#1d1633}
+body{background:var(--img,none) center/cover fixed,var(--bg)}:root[data-mode=light] input{border:1px solid #ccc}:root[data-mode=light] #tabs button:not(.on){color:var(--tx)}
+#load{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;justify-items:center}
+#load div{width:110px;height:110px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 4px,#444 4px 6px);border:8px solid var(--ac);border-top-color:#ffd166;animation:r 1s linear infinite}@keyframes r{to{rotate:1turn}}
+#menu{height:70dvh;display:flex;flex-direction:column;justify-content:center;max-width:420px;margin:auto}#menu>button{font-size:1.3rem;padding:18px}
+#bgs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#bgs button{width:48px;height:48px;border:2px solid #fff;padding:0}
+body:has(#menu:not([hidden])) nav{display:none}body:has(#menu:not([hidden]),#play:not([hidden])){height:100dvh;overflow:hidden;min-height:0}
+body:has(#menu:not([hidden]),#play:not([hidden])) main{padding-bottom:0}
+@media(max-width:899px){#play video{max-height:35dvh}#play button{padding:10px 14px}#box{width:200px;height:200px}
+[data-t="0"] h2{display:none}[data-t="0"]:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 8px}#url,#cat,#prev,[data-t="0"] button{grid-column:1/-1}#name,#who,#year{min-width:0}#prev{width:200px;max-width:100%;margin:auto}}
+
+:root{--bg:#0e0b1a;--card:#1b1630;--tx:#f4f1ff;--ac:#7c5cff;--line:#ffffff1a}
+:root[data-mode=light]{--bg:#f4f5fb;--card:#fff;--tx:#17142b;--line:#17142b1a}
+body,input,select,button{font-family:Outfit,sans-serif}body{transition:background-color .3s,color .3s}
+h1,h2{font-family:Outfit,sans-serif;font-weight:800;letter-spacing:-.02em}h1{font-size:clamp(1.6rem,8vw,2.6rem);padding:0 90px}
+.p{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 12px 32px #0002}
+button{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac),#ff4d9d 55%));transition:transform .1s}button:active{transform:scale(.96)}
+input,select{background:color-mix(in srgb,var(--card) 92%,var(--tx));color:var(--tx);border:1px solid var(--line)}
+nav{left:50%;right:auto;translate:-50%;width:min(360px,90%);bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+#tabs button{background:var(--card);color:var(--tx)}#tabs .on{background:var(--ac);color:#fff}
+#top{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:8;display:flex}
+#top button{width:38px;height:38px;padding:0;margin:2px;border-radius:50%;background:var(--card);color:var(--tx);border:1px solid var(--line)}
+#menu>button{border-radius:24px;padding:24px;box-shadow:0 16px 40px color-mix(in srgb,var(--ac) 45%,transparent)}
+@media(min-width:900px){nav{left:16px;translate:0;top:50%;bottom:auto;width:170px;transform:translateY(-50%)}}
+
+@keyframes in{from{opacity:0;transform:translateY(18px) scale(.97)}}@keyframes fade{from{opacity:0}}
+#load{animation:fade .2s}#load p{animation:fade .6s infinite alternate}
+#play,#lock,#admin .p:not([hidden]),.c{animation:in .4s cubic-bezier(.2,.8,.2,1) both}
+#menu>*{animation:in .5s cubic-bezier(.2,.8,.2,1) both}#menu>:nth-child(2){animation-delay:.1s}
+h1{animation:in .5s both}nav{animation:fade .5s}#top button:active{rotate:40deg}#top button{transition:rotate .2s,transform .1s}
+#cover{animation:glow 3s ease-in-out infinite alternate}@keyframes glow{to{filter:brightness(1.5)}}
+@media(hover:hover){button:hover{filter:brightness(1.12)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@keyframes float{50%{translate:0 -7px}}@keyframes grad{to{background-position:100% 0}}@keyframes pop{from{opacity:0;scale:.4}}@keyframes scan{50%{border-radius:40px;box-shadow:0 0 0 6px var(--ac),0 0 36px var(--ac)}}
+h1{background:linear-gradient(90deg,var(--tx),var(--ac),#ff4d9d,var(--tx));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:grad 6s linear infinite alternate}
+#menu>:first-child{animation:in .5s both,float 3s ease-in-out .6s infinite}
+#top button{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+video:not([hidden]){animation:scan 2s ease-in-out infinite}
+#tabs button{animation:pop .35s both}#tabs button:nth-child(2){animation-delay:.05s}#tabs button:nth-child(3){animation-delay:.1s}#tabs button:nth-child(4){animation-delay:.15s}#tabs button:nth-child(5){animation-delay:.2s}
+.c{transition:translate .2s,box-shadow .2s}.c:hover{translate:0 -5px;box-shadow:0 12px 28px #0005}
+input,select{transition:box-shadow .2s}input:focus,select:focus{box-shadow:0 0 0 3px var(--ac)}
+i.n{position:fixed;bottom:-40px;font:normal 28px serif;color:var(--ac);opacity:.35;pointer-events:none;z-index:-1;animation:rise 12s linear infinite}@keyframes rise{to{translate:30px -115vh;rotate:40deg}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}i.n{display:none}}
+.w{position:fixed;left:50%;top:50%;width:80px;height:80px;margin:-40px;border-radius:50%;border:10px solid var(--ac);z-index:15;pointer-events:none;opacity:0;animation:burst .7s ease-out}
+@keyframes burst{from{opacity:1}to{opacity:0;transform:scale(18)}}
+@keyframes zoom{from{opacity:0;transform:scale(.4) rotate(-8deg)}}#play{animation:zoom .6s cubic-bezier(.2,1.4,.4,1) both}
+@media(prefers-reduced-motion:reduce){.w{display:none}#play{animation:none}}
+</style></head><body><div id="top"><button onclick="mode()" id="mb" aria-label="Hell oder dunkel">☾</button><button onclick="login()" aria-label="Einstellungen">⚙</button></div><div id="load"><div></div><p>Lädt …</p></div><main>
 <h1 id="title">Jahresklang</h1>
-<nav><button onclick="show('play');scan()">▶ Spielen</button><button onclick="login()">⚙ Admin</button></nav>
+<nav><button onclick="toMenu()">☰ Menü</button><button onclick="play()">▶ Spielen</button></nav>
+<section id="menu" hidden><button onclick="play()">▶ Spielen</button>
+</section>
 <section id="play" style="text-align:center"><p id="hint">Scanne eine Karte</p><button id="go" onclick="scan()">Karte scannen</button><video id="v" playsinline hidden></video><p id="msg" role="status"></p>
 <div id="box"><div id="yt"></div><div id="cover">♪</div></div>
 <button onclick="player&&player.playVideo()">Abspielen</button><button onclick="player&&player.pauseVideo()">Pause</button></section>
-<div id="lock" class="p" hidden><h2>Admin</h2>
+<div id="lock" class="p" hidden><h2>Anmelden</h2>
 <div id="setup"><input id="owner" autocapitalize="off" autocorrect="off" placeholder="GitHub-Benutzername"><input id="repo" autocapitalize="off" autocorrect="off" placeholder="Name des Repositorys"><input id="token" type="password" placeholder="GitHub-Token"></div>
 <input id="code" type="password" placeholder="Dein Code (mind. 8 Zeichen)"><label><input id="stay" type="checkbox" checked style="width:auto"> Auf diesem Gerät angemeldet bleiben</label><button onclick="unlock()">Entsperren</button><button onclick="localStorage.removeItem('login');localStorage.removeItem('gh');gh=null;login()">Neu einrichten</button></div>
 <div id="admin" hidden>
@@ -44,7 +94,7 @@ nav button{flex:1}#tabs{overflow-x:auto}#tabs button{flex:1;background:var(--car
 <label>Eigene Vorlage hochladen (einmal)<input type="file" accept="image/*" onchange="upload(this)"></label><button onclick="addCat()">Kategorie speichern</button><button onclick="delCat()">Ausgewählte Kategorie (Neu) löschen</button></div>
 <div class="p" data-t="1"><h2>Alle Karten</h2><input id="q" placeholder="Suchen" oninput="list()"><select id="filter" onchange="list()"></select><div id="list"></div></div>
 <div class="p" data-t="3"><h2>Design</h2><label>Name<input data-u="title"></label><label>Text beim Spielen<input data-u="hint"></label><label>Text auf dem Scan-Knopf<input data-u="go"></label>
-<label>Hintergrund<input type="color" data-u="bg"></label><label>Knöpfe<input type="color" data-u="ac"></label><label>Felder<input type="color" data-u="card"></label><button onclick="data.ui={};changed()">Zurücksetzen</button></div>
+<label>Hintergrund<input type="color" data-u="bg"></label><label>Knöpfe<input type="color" data-u="ac"></label><label>Felder<input type="color" data-u="card"></label><label>Hintergrund</label><div id="bgs"></div><label>Eigenes Foto<input type="file" accept="image/*" onchange="photo(this)"></label><label>App-Icon ändern<input type="file" accept="image/*" onchange="setIcon(this)"></label><img id="ico" src="icon.png" alt="App-Icon" width="96" style="border-radius:22px;display:block;margin:6px auto"><p id="is" role="status"></p><button onclick="data.ui={};changed()">Zurücksetzen</button></div>
 <div class="p" data-t="4"><h2>Speichern und drucken</h2><button onclick="publish()">Auf GitHub speichern</button><p id="state" role="status"></p>
 <input id="size" type="number" value="65" min="30" max="65" aria-label="Kartengröße in mm"><input id="dx" type="number" value="0" step="0.5" aria-label="Rückseite verschieben in mm">
 <button onclick="pdf()">PDF zum Drucken</button><button onclick="png()">Bilder für Cricut</button><h2>Gerät</h2><button onclick="logout()">Abmelden</button><h2>Handy verbinden</h2><button onclick="phone()">QR-Code zeigen</button><div id="qr" hidden></div></div>
@@ -56,7 +106,7 @@ let data={ui:{},cards:[],cats:[{name:'Allgemein',tpl:'Sonnenuntergang'}],tpls:{}
 function adopt(d){if(!d||!d.cards)return;d.ui=d.ui||{};d.tpls=d.tpls||{};d.cats=d.cats||[];
  if(d.front){d.tpls['Meine alte Vorlage']=d.front;d.cats.push({name:'Allgemein',tpl:'Meine alte Vorlage'})}delete d.front;delete d.back;
  if(!d.cats.length)d.cats=[{name:'Allgemein',tpl:'Sonnenuntergang'}];d.cards.forEach(c=>c.cat=c.cat||d.cats[0].name);data=d}
-function show(id){stop();for(const s of['play','lock','admin'])$(s).hidden=s!=id;$('qr').hidden=true}
+function show(id){stop();for(const s of['menu','play','lock','admin'])$(s).hidden=s!=id;$('qr').hidden=true}
 function logout(){localStorage.removeItem('gh');gh=null;show('lock');$('setup').hidden=!!localStorage.login}
 async function login(){if(gh)return show('admin');
  if(localStorage.gh){gh=JSON.parse(localStorage.gh);show('admin');tab(0);refresh();
@@ -124,8 +174,8 @@ function start(id){$('msg').textContent='Erkannt. Tippe auf Abspielen.';if(playe
  window.onYouTubeIframeAPIReady=()=>player=new YT.Player('yt',{width:220,height:220,videoId:id,playerVars:{playsinline:1,controls:0}});
  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s)}
 const DEF={title:'Jahresklang',hint:'Scanne eine Karte',go:'Karte scannen',bg:'#17112e',ac:'#ff4d6d',card:'#261d47'};
-function apply(){const s={...DEF,...data.ui};for(const k of['title','hint','go'])$(k).textContent=s[k];document.title=s.title;
- for(const k of['bg','ac','card'])document.documentElement.style.setProperty('--'+k,s[k]);
+function apply(){const s={...DEF,...data.ui};document.documentElement.style.setProperty('--img',s.img||'none');$('mb').textContent=document.documentElement.dataset.mode=='light'?'☀':'☾';for(const k of['title','hint','go'])$(k).textContent=s[k];document.title=s.title;
+ const root=document.documentElement;for(const k of['bg','ac','card'])data.ui[k]&&(k=='ac'||root.dataset.mode!='light')?root.style.setProperty('--'+k,data.ui[k]):root.style.removeProperty('--'+k);
  document.querySelectorAll('[data-u]').forEach(e=>{if(e!=document.activeElement)e.value=s[e.dataset.u]})}
 document.querySelectorAll('[data-u]').forEach(e=>e.addEventListener('change',()=>{data.ui[e.dataset.u]=e.value;changed()}));
 function tab(n){document.querySelectorAll('[data-t]').forEach(e=>e.hidden=e.dataset.t!=n);[...$('tabs').children].forEach((e,i)=>e.className=i==n?'on':'')}
@@ -137,6 +187,27 @@ document.addEventListener('click',()=>{if(matchMedia('(pointer:coarse)').matches
 try{if(localStorage.draft){adopt(JSON.parse(localStorage.draft));dirty=true}}catch(e){}
 apply();
 if(!dirty)fetch('karten.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&!gh){adopt(d);apply()}}).catch(()=>{});
-if(location.hash.startsWith('#l=')){try{localStorage.login=atob(location.hash.slice(3))}catch(e){}history.replaceState(null,'',location.pathname);login()}else scan();
+if(location.hash.startsWith('#l=')){try{localStorage.login=atob(location.hash.slice(3))}catch(e){}history.replaceState(null,'',location.pathname);login()}else show('menu');
+const BGS=['none','linear-gradient(160deg,#ff4d6d55,#7209b766)','linear-gradient(160deg,#118ab266,#06d6a055)','linear-gradient(160deg,#ffd16666,#ef476f55)','repeating-radial-gradient(circle at 50% 0,#8883 0 2px,#0000 2px 28px)'];
+for(const g of BGS){const e=document.createElement('button');e.style.background=g=='none'?'var(--card)':g;e.setAttribute('aria-label','Hintergrund wählen');e.onclick=()=>setBg(g);$('bgs').append(e)}
+function setBg(g){data.ui.img=g;changed()}
+let lt;function toMenu(){clearTimeout(lt);$('load').hidden=false;lt=setTimeout(()=>{show('menu');$('load').hidden=true},600)}
+let ac;function whoosh(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime,n=ac.createBuffer(1,ac.sampleRate*.8,ac.sampleRate),d=n.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=n;f.type='bandpass';f.Q.value=1.4;
+ f.frequency.setValueAtTime(200,t);f.frequency.exponentialRampToValueAtTime(4000,t+.35);f.frequency.exponentialRampToValueAtTime(300,t+.75);
+ g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.7,t+.3);g.gain.exponentialRampToValueAtTime(.001,t+.78);s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
+function play(){whoosh();for(let i=0;i<4;i++){const e=document.createElement('b');e.className='w';e.style.animationDelay=i*.09+'s';document.body.append(e);setTimeout(()=>e.remove(),1200)}show('play');scan()}
+async function setIcon(el){const f=el.files[0];if(!f||!gh)return;const say=t=>$('is').textContent=t;try{
+ const i=await load(URL.createObjectURL(f)),s=Math.min(i.width,i.height),k=document.createElement('canvas');k.width=k.height=512;k.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,512,512);
+ const png=k.toDataURL('image/png');if(!confirm('Dieses Bild als App-Icon speichern?'))return;say('Speichert …');
+ const url=`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/icon.png`,headers={Authorization:'Bearer '+gh.token};
+ const r=await fetch(url,{headers,cache:'no-store'});if(!r.ok&&r.status!=404)throw 0;const sha=r.ok?(await r.json()).sha:undefined;
+ const p=await fetch(url,{method:'PUT',headers,body:JSON.stringify({message:'Neues Icon',content:png.split(',')[1],sha})});if(!p.ok)throw 0;
+ $('ico').src=png;say('Gespeichert. In ein paar Minuten ist es online.')}catch(e){say('Icon konnte nicht gespeichert werden.')}el.value=''}
+function mode(){const r=document.documentElement;r.dataset.mode=localStorage.mode=r.dataset.mode=='light'?'dark':'light';apply()}
+async function photo(el){const f=el.files[0];if(!f)return;try{const i=await load(URL.createObjectURL(f)),s=Math.min(1,1200/Math.max(i.width,i.height)),k=document.createElement('canvas');k.width=i.width*s;k.height=i.height*s;k.getContext('2d').drawImage(i,0,0,k.width,k.height);setBg(`url(${k.toDataURL('image/jpeg',.7)})`)}catch(e){alert('Bild kann nicht gelesen werden')}}
+document.documentElement.dataset.mode=localStorage.mode||'dark';apply();
+setTimeout(()=>$('load').hidden=true,900);
+for(let n=0;n<10;n++){const e=document.createElement('i');e.className='n';e.textContent=n%2?'♪':'♫';e.style.cssText=`left:${n*10+3}%;animation-delay:-${n*7%12}s`;document.body.append(e)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 </script></body></html>

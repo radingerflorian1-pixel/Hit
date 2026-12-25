@@ -21,6 +21,12 @@ nav button{flex:1}#tabs{overflow-x:auto}#tabs button{flex:1;background:var(--car
 #box{position:relative;width:220px;height:220px;margin:20px auto;overflow:hidden;border-radius:50%;box-shadow:0 0 0 8px var(--ac)}
 #cover{position:absolute;inset:0;background:repeating-radial-gradient(circle,#111 0 4px,#333 4px 6px);display:grid;place-items:center;font-size:4rem}
 #qr{background:#fff;padding:12px;width:240px;margin:auto}#qr svg{width:100%;height:auto}
+@media(max-width:899px){h1{font-size:1.3rem;margin:0 0 4px}main{padding-bottom:90px}.p{padding:12px;margin:6px 0}input,select{padding:10px;margin:3px 0}
+#tabs button{padding:9px 6px;font-size:.8rem;margin:2px}#prev{max-width:260px}#hint{margin:4px}video{max-height:45dvh}#box{margin:12px auto}
+#play:has(video:not([hidden])) #box{display:none}}
+@media(min-width:900px){main{max-width:1200px;padding-left:240px}nav{top:0;right:auto;width:190px;flex-direction:column;justify-content:center}nav button{flex:0}
+#play{max-width:600px;margin:auto}[data-t="0"]:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;align-content:start}
+[data-t="0"] h2{grid-column:1/-1}#prev{grid-column:2;grid-row:2/span 6;max-width:none;width:100%;align-self:center}[data-t="0"]>:not(h2,#prev){grid-column:1}}
 </style></head><body><main>
 <h1 id="title">Jahresklang</h1>
 <nav><button onclick="show('play');scan()">▶ Spielen</button><button onclick="login()">⚙ Admin</button></nav>
@@ -29,7 +35,7 @@ nav button{flex:1}#tabs{overflow-x:auto}#tabs button{flex:1;background:var(--car
 <button onclick="player&&player.playVideo()">Abspielen</button><button onclick="player&&player.pauseVideo()">Pause</button></section>
 <div id="lock" class="p" hidden><h2>Admin</h2>
 <div id="setup"><input id="owner" autocapitalize="off" autocorrect="off" placeholder="GitHub-Benutzername"><input id="repo" autocapitalize="off" autocorrect="off" placeholder="Name des Repositorys"><input id="token" type="password" placeholder="GitHub-Token"></div>
-<input id="code" type="password" placeholder="Dein Code (mind. 8 Zeichen)"><button onclick="unlock()">Entsperren</button><button onclick="localStorage.removeItem('login');login()">Neu einrichten</button></div>
+<input id="code" type="password" placeholder="Dein Code (mind. 8 Zeichen)"><label><input id="stay" type="checkbox" checked style="width:auto"> Auf diesem Gerät angemeldet bleiben</label><button onclick="unlock()">Entsperren</button><button onclick="localStorage.removeItem('login');localStorage.removeItem('gh');gh=null;login()">Neu einrichten</button></div>
 <div id="admin" hidden>
 <div id="tabs"><button onclick="tab(0)">Neu</button><button onclick="tab(1)">Karten</button><button onclick="tab(2)">Kategorien</button><button onclick="tab(3)">Design</button><button onclick="tab(4)">Speichern</button></div>
 <div class="p" data-t="0"><h2 id="h">Neue Karte</h2><input id="url" placeholder="YouTube-Link"><input id="name" placeholder="Titel"><input id="who" placeholder="Interpret oder Komponist"><input id="year" type="number" placeholder="Jahr">
@@ -41,7 +47,7 @@ nav button{flex:1}#tabs{overflow-x:auto}#tabs button{flex:1;background:var(--car
 <label>Hintergrund<input type="color" data-u="bg"></label><label>Knöpfe<input type="color" data-u="ac"></label><label>Felder<input type="color" data-u="card"></label><button onclick="data.ui={};changed()">Zurücksetzen</button></div>
 <div class="p" data-t="4"><h2>Speichern und drucken</h2><button onclick="publish()">Auf GitHub speichern</button><p id="state" role="status"></p>
 <input id="size" type="number" value="65" min="30" max="65" aria-label="Kartengröße in mm"><input id="dx" type="number" value="0" step="0.5" aria-label="Rückseite verschieben in mm">
-<button onclick="pdf()">PDF zum Drucken</button><button onclick="png()">Bilder für Cricut</button><h2>Handy verbinden</h2><button onclick="phone()">QR-Code zeigen</button><div id="qr" hidden></div></div>
+<button onclick="pdf()">PDF zum Drucken</button><button onclick="png()">Bilder für Cricut</button><h2>Gerät</h2><button onclick="logout()">Abmelden</button><h2>Handy verbinden</h2><button onclick="phone()">QR-Code zeigen</button><div id="qr" hidden></div></div>
 </div></main>
 <script>
 const $=id=>document.getElementById(id);
@@ -51,7 +57,12 @@ function adopt(d){if(!d||!d.cards)return;d.ui=d.ui||{};d.tpls=d.tpls||{};d.cats=
  if(d.front){d.tpls['Meine alte Vorlage']=d.front;d.cats.push({name:'Allgemein',tpl:'Meine alte Vorlage'})}delete d.front;delete d.back;
  if(!d.cats.length)d.cats=[{name:'Allgemein',tpl:'Sonnenuntergang'}];d.cards.forEach(c=>c.cat=c.cat||d.cats[0].name);data=d}
 function show(id){stop();for(const s of['play','lock','admin'])$(s).hidden=s!=id;$('qr').hidden=true}
-function login(){if(gh)return show('admin');show('lock');$('setup').hidden=!!localStorage.login}
+function logout(){localStorage.removeItem('gh');gh=null;show('lock');$('setup').hidden=!!localStorage.login}
+async function login(){if(gh)return show('admin');
+ if(localStorage.gh){gh=JSON.parse(localStorage.gh);show('admin');tab(0);refresh();
+  const r=await api('application/vnd.github.raw+json').catch(()=>null);if(r&&r.status==401){logout();return alert('Token abgelaufen. Tippe auf Neu einrichten.')}
+  if(r&&r.ok&&!dirty){adopt(await r.json());refresh()}return}
+ show('lock');$('setup').hidden=!!localStorage.login}
 const enc=new TextEncoder,b=a=>btoa(String.fromCharCode(...new Uint8Array(a))),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function key(code,salt){const k=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
@@ -64,7 +75,7 @@ async function unlock(){const code=$('code').value,old=localStorage.login;if(cod
  if(r.ok&&!dirty)adopt(await r.json());
  if(!old){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
   localStorage.login=JSON.stringify({salt:b(salt),iv:b(iv),data:b(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(code,salt),enc.encode(JSON.stringify(gh))))})}
- $('code').value=$('token').value='';show('admin');tab(0);refresh()}
+ if($('stay').checked)localStorage.gh=JSON.stringify(gh);$('code').value=$('token').value='';show('admin');tab(0);refresh()}
 function changed(){dirty=true;try{localStorage.draft=JSON.stringify(data)}catch(e){}$('state').textContent='Noch nicht auf GitHub gespeichert.';refresh()}
 async function publish(){try{const r=await api();if(!r.ok&&r.status!=404)throw 0;const sha=r.ok?(await r.json()).sha:undefined;
  const content=await new Promise(ok=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]);f.readAsDataURL(new Blob([JSON.stringify(data)]))});

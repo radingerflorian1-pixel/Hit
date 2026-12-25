@@ -115,13 +115,13 @@ body:has(#how:not([hidden])) nav,body:has(#how:not([hidden])) #top{display:none}
 <section id="how" class="p" hidden></section>
 <section id="play" style="text-align:center"><button id="back" onclick="toMenu()" aria-label="Zurück zum Menü">←</button><p id="hint">Scanne eine Karte</p><button id="go" onclick="scan()">Karte scannen</button><video id="v" playsinline hidden></video><p id="msg" role="status"></p>
 <div id="box"><div id="yt"></div><div id="cover">♪</div></div>
-<button onclick="player&&player.playVideo()">Abspielen</button><button onclick="player&&player.pauseVideo()">Pause</button></section>
+<button onclick="resume()">Abspielen</button><button onclick="halt()">Pause</button></section>
 <div id="lock" class="p" hidden><h2>Anmelden</h2>
 <div id="setup"><input id="owner" autocapitalize="off" autocorrect="off" placeholder="GitHub-Benutzername"><input id="repo" autocapitalize="off" autocorrect="off" placeholder="Name des Repositorys"><input id="token" type="password" placeholder="GitHub-Token"></div>
 <input id="code" type="password" placeholder="Dein Code (mind. 8 Zeichen)"><label><input id="stay" type="checkbox" checked style="width:auto"> Auf diesem Gerät angemeldet bleiben</label><button onclick="unlock()">Entsperren</button><button onclick="localStorage.removeItem('login');localStorage.removeItem('gh');gh=null;login()">Neu einrichten</button></div>
 <div id="admin" hidden>
 <p id="stats"></p><div id="tabs"><button onclick="tab(0)"><span>➕</span>Neu</button><button onclick="tab(1)"><span>🎴</span>Karten</button><button onclick="tab(2)"><span>📁</span>Kategorien</button><button onclick="tab(3)"><span>🎨</span>Design</button><button onclick="tab(4)"><span>💾</span>Speichern</button><button onclick="tab(5)"><span>❓</span>Anleitung</button></div>
-<div class="p" data-t="0"><h2 id="h">Neue Karte</h2><input id="url" placeholder="YouTube-Link"><input id="name" placeholder="Titel"><input id="who" placeholder="Interpret oder Komponist"><input id="year" type="number" placeholder="Jahr">
+<div class="p" data-t="0"><h2 id="h">Neue Karte</h2><input id="url" placeholder="YouTube-Link"><label>Oder eigene MP3 statt YouTube<input type="file" accept=".mp3,audio/mpeg" onchange="mp3up(this)"></label><p id="ms" role="status"></p><input id="name" placeholder="Titel"><input id="who" placeholder="Interpret oder Komponist"><input id="year" type="number" placeholder="Jahr">
 <select id="cat"></select><div id="prev"></div><button onclick="add()">Karte übernehmen</button></div>
 <div class="p" data-t="2"><h2>Kategorie erstellen</h2><input id="cname" placeholder="Name, z. B. Austropop"><select id="tpl"></select>
 <label>Eigene Vorlage hochladen (einmal)<input type="file" accept="image/*" onchange="upload(this)"></label><button onclick="addCat()">Kategorie speichern</button><button onclick="delCat()">Ausgewählte Kategorie (Neu) löschen</button></div>
@@ -173,20 +173,20 @@ async function draw(c,side){const k=document.createElement('canvas');k.width=k.h
  if(data.tpls[t])x.drawImage(await load(data.tpls[t]),0,0,800,800);else{const[a,z]=BUILT[t]||BUILT.Nacht,g=x.createLinearGradient(0,0,800,800);g.addColorStop(0,a);g.addColorStop(1,z);x.fillStyle=g;x.fillRect(0,0,800,800);
   x.strokeStyle='#fff4';x.lineWidth=10;for(let r=300;r<600;r+=50){x.beginPath();x.arc(400,400,r,0,7);x.stroke()}}
  x.fillStyle='#fff';
- if(side=='f'){const q=qrcode(0,'M');q.addData('https://youtu.be/'+c.id);q.make();const n=q.getModuleCount(),m=Math.floor(420/n),o=(800-n*m)/2;
+ if(side=='f'){const q=qrcode(0,'M');q.addData(c.mp3?new URL('mp3/'+c.mp3,location.href.split('#')[0]).href:'https://youtu.be/'+c.id);q.make();const n=q.getModuleCount(),m=Math.floor(420/n),o=(800-n*m)/2;
   x.fillRect(o-4*m,o-4*m,(n+8)*m,(n+8)*m);x.fillStyle='#000';for(let r=0;r<n;r++)for(let s=0;s<n;s++)if(q.isDark(r,s))x.fillRect(o+s*m,o+r*m,m,m)}
  else{x.fillRect(60,160,680,480);x.fillStyle='#231942';x.textAlign='center';x.font='190px Bungee,sans-serif';x.fillText(c.year,400,400,620);
   x.font='bold 46px sans-serif';x.fillText(c.name,400,480,620);x.font='40px sans-serif';x.fillText(c.who,400,540,620);x.fillText(c.cat,400,605,620)}
  return k}
-const form=()=>({id:($('url').value.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)||[])[1],name:$('name').value,who:$('who').value,year:$('year').value,cat:$('cat').value});
+const form=()=>({id:($('url').value.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)||[])[1],mp3:($('url').value.match(/^mp3:([a-z0-9]+\.mp3)$/)||[])[1],name:$('name').value,who:$('who').value,year:$('year').value,cat:$('cat').value});
 let turn=0;async function preview(){const c=form(),n=++turn;const k=[await draw({...c,id:c.id||'xxxxxxxxxxx'},'f'),await draw(c,'b')];if(n==turn)$('prev').replaceChildren(...k)}
 ['url','name','who','year','cat'].forEach(i=>$(i).addEventListener('input',preview));
-function add(){const c=form();if(!c.id||!c.year)return alert('YouTube-Link und Jahr fehlen');
+function add(){const c=form();if(!(c.id||c.mp3)||!c.year)return alert('YouTube-Link oder MP3 und Jahr fehlen');
  const n=data.cards.indexOf(edit);if(n<0)data.cards.push(c);else data.cards[n]=c;edit=null;$('h').textContent='Neue Karte';['url','name','who','year'].forEach(i=>$(i).value='');changed()}
 const shown=()=>data.cards.filter(c=>(!$('filter').value||c.cat==$('filter').value)&&`${c.name} ${c.who} ${c.year}`.toLowerCase().includes($('q').value.toLowerCase()));
 async function list(){const boxes=shown().map(c=>{const d=document.createElement('div');d.className='c';const p=document.createElement('p');p.textContent=`${c.year} ${c.name}`;d.append(p);
  const btn=(t,f)=>{const e=document.createElement('button');e.textContent=t;e.onclick=f;d.append(e)};
- btn('Ändern',()=>{edit=c;$('url').value='https://youtu.be/'+c.id;for(const i of['name','who','year','cat'])$(i).value=c[i];$('h').textContent='Karte ändern';$('h').scrollIntoView();preview()});
+ btn('Ändern',()=>{edit=c;$('url').value=c.mp3?'mp3:'+c.mp3:'https://youtu.be/'+c.id;for(const i of['name','who','year','cat'])$(i).value=c[i];$('h').textContent='Karte ändern';$('h').scrollIntoView();preview()});
  btn('Löschen',()=>{if(confirm('Karte löschen?')){data.cards.splice(data.cards.indexOf(c),1);changed()}});
  (async()=>d.prepend(await draw(c,'f'),await draw(c,'b')))();return d});$('list').replaceChildren(...boxes)}
 function addCat(){const name=$('cname').value.trim();if(!name)return;const c=data.cats.find(a=>a.name==name);if(c)c.tpl=$('tpl').value;else data.cats.push({name,tpl:$('tpl').value});$('cname').value='';changed();$('cat').value=name;preview()}
@@ -200,11 +200,11 @@ async function pdf(){const cards=shown(),s=+$('size').value;if(!cards.length)ret
 async function png(){const cards=shown();for(let p=0;p<cards.length;p+=6)for(const side of['f','b']){const k=document.createElement('canvas');k.width=1648;k.height=2496;
  for(const[n,c]of cards.slice(p,p+6).entries())k.getContext('2d').drawImage(await draw(c,side),(side=='f'?n%2:1-n%2)*848,Math.floor(n/2)*848);
  const a=document.createElement('a');a.href=k.toDataURL();a.download=`blatt${p/6+1}-${side=='f'?'vorne':'hinten'}.png`;a.click()}}
-function stop(){stream&&stream.getTracks().forEach(t=>t.stop());stream=null;$('v').hidden=true;player&&player.pauseVideo&&player.pauseVideo()}
+function stop(){stream&&stream.getTracks().forEach(t=>t.stop());stream=null;$('v').hidden=true;au&&au.pause();player&&player.pauseVideo&&player.pauseVideo()}
 async function scan(){stop();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){$('msg').textContent='Bitte Kamera erlauben.';return}
  const v=$('v');v.srcObject=stream;v.hidden=false;await v.play();const k=document.createElement('canvas'),x=k.getContext('2d',{willReadFrequently:true});
- (function tick(){if(!stream)return;if(v.videoWidth){k.width=v.videoWidth;k.height=v.videoHeight;x.drawImage(v,0,0);const r=jsQR(x.getImageData(0,0,k.width,k.height).data,k.width,k.height),m=r&&r.data.match(/youtu\.be\/([\w-]{11})/);if(m){stop();return start(m[1])}}requestAnimationFrame(tick)})()}
-function start(id){$('msg').textContent='Erkannt. Tippe auf Abspielen.';if(player)return player.cueVideoById(id);
+ (function tick(){if(!stream)return;if(v.videoWidth){k.width=v.videoWidth;k.height=v.videoHeight;x.drawImage(v,0,0);const r=jsQR(x.getImageData(0,0,k.width,k.height).data,k.width,k.height),m=r&&r.data.match(/youtu\.be\/([\w-]{11})/);if(m){stop();return start(m[1])}const a=r&&r.data.match(/\/mp3\/([a-z0-9]+\.mp3)$/);if(a){stop();return startMp3(a[1])}}requestAnimationFrame(tick)})()}
+function start(id){au.pause();mp=false;$('msg').textContent='Erkannt. Tippe auf Abspielen.';if(player)return player.cueVideoById(id);
  window.onYouTubeIframeAPIReady=()=>player=new YT.Player('yt',{width:220,height:220,videoId:id,playerVars:{playsinline:1,controls:0}});
  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s)}
 const DEF={version:'',title:'Jahresklang',hint:'Scanne eine Karte',go:'Karte scannen',bg:'#17112e',ac:'#ff4d6d',card:'#261d47'};
@@ -251,6 +251,15 @@ function editor(){$('edit').replaceChildren(...steps().map((s,n)=>{const d=docum
  if(n)btn('↑ Nach oben',()=>data.how.splice(n-1,2,s,data.how[n-1]));if(s.img)btn('Bild entfernen',()=>s.img='');btn('Schritt löschen',()=>{if(confirm('Schritt löschen?'))data.how.splice(n,1)});return d}))}
 function stamp(){const v=data.ui.version?'Version '+data.ui.version:'',t=data.saved?new Date(data.saved).toLocaleString('de-AT',{dateStyle:'medium',timeStyle:'short'}):'';
  $('ver').textContent=v;$('when').textContent=t?'Zuletzt auf GitHub gespeichert: '+t:'Noch kein Speicherzeitpunkt vorhanden.'}
+var au=new Audio,mp=false;
+function resume(){if(mp)au.play().catch(()=>{$('msg').textContent='Die MP3 ist noch nicht online. Versuch es in ein paar Minuten.'});else player&&player.playVideo&&player.playVideo()}
+function halt(){au&&au.pause();player&&player.pauseVideo&&player.pauseVideo()}
+function startMp3(f){halt();mp=true;au.src='mp3/'+f;$('msg').textContent='Erkannt. Tippe auf Abspielen.'}
+async function mp3up(el){const f=el.files[0],say=t=>$('ms').textContent=t;if(!f||!gh)return;if(f.size>20e6){el.value='';return say('Die Datei ist größer als 20 MB.')}
+ say('Lädt hoch …');try{const content=await new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+ const n=Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.mp3';
+ const p=await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/mp3/${n}`,{method:'PUT',headers:{Authorization:'Bearer '+gh.token},body:JSON.stringify({message:'Neue MP3',content})});if(!p.ok)throw 0;
+ $('url').value='mp3:'+n;say('✅ MP3 hochgeladen. Jetzt Karte übernehmen und auf GitHub speichern.');preview()}catch(e){say('Hochladen fehlgeschlagen.')}el.value=''}
 function mode(){const r=document.documentElement;r.dataset.mode=localStorage.mode=r.dataset.mode=='light'?'dark':'light';apply()}
 async function photo(el){const f=el.files[0];if(!f)return;try{const i=await load(URL.createObjectURL(f)),s=Math.min(1,1200/Math.max(i.width,i.height)),k=document.createElement('canvas');k.width=i.width*s;k.height=i.height*s;k.getContext('2d').drawImage(i,0,0,k.width,k.height);setBg(`url(${k.toDataURL('image/jpeg',.7)})`)}catch(e){alert('Bild kann nicht gelesen werden')}}
 document.documentElement.dataset.mode=localStorage.mode||'dark';apply();

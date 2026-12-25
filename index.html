@@ -1,48 +1,56 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jahresklang</title>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17112e"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Jahresklang</title>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <style>
-body{font:16px "DM Sans",sans-serif;margin:0;background:#231942;color:#231942}
-main{max-width:900px;margin:auto;padding:16px}
-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
-h1{font:2.4rem Bungee,sans-serif;color:#ffd166;margin:8px 0}h2{font:1.2rem Bungee,sans-serif;margin:0 0 8px}
-section,.p{background:#fff8ee;border-radius:20px;padding:20px;margin:14px 0}
-button{font:700 1rem "DM Sans",sans-serif;border:0;border-radius:99px;padding:11px 20px;margin:4px;background:#ef476f;color:#fff;cursor:pointer}
-input,select{font:inherit;box-sizing:border-box;width:100%;padding:11px;margin:4px 0;border:2px solid #d9cfe8;border-radius:10px}
+:root{--bg:#17112e;--ac:#ff4d6d;--card:#261d47;--tx:#fff}
+body{font:16px "DM Sans",sans-serif;margin:0;background:var(--bg);color:var(--tx);min-height:100dvh}
+main{max-width:900px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px 110px}
+h1{font:2rem Bungee,sans-serif;text-align:center;margin:8px}h2{font:1.1rem Bungee,sans-serif;margin:0 0 10px}
+.p{background:var(--card);border-radius:24px;padding:18px;margin:12px 0}
+button{font:700 1rem "DM Sans",sans-serif;border:0;border-radius:16px;padding:13px 18px;margin:4px;background:var(--ac);color:#fff;cursor:pointer}
+input,select{font:inherit;box-sizing:border-box;width:100%;padding:14px;margin:5px 0;border:0;border-radius:14px;background:#fff;color:#111}
+input[type=color]{height:52px;padding:4px}label{display:block;margin-top:8px}
+nav,#tabs{display:flex;gap:4px}nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1}#tabs{overflow-x:auto}#tabs button{flex:1;background:var(--card)}#tabs .on{background:var(--ac)}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.c{background:#fff;border-radius:14px;padding:10px;text-align:center}.c canvas,#prev canvas{width:48%;margin:1%;border-radius:8px}
-#prev{max-width:420px;margin:auto}[hidden]{display:none!important}video{width:100%}
-#box{position:relative;width:220px;height:220px;margin:16px auto;overflow:hidden;border-radius:50%}
-#cover{position:absolute;inset:0;background:repeating-radial-gradient(circle,#111 0 4px,#333 4px 6px);color:#ffd166;display:grid;place-items:center;font-size:4rem}
+.c{background:#fff;color:#111;border-radius:16px;padding:10px;text-align:center}.c canvas,#prev canvas{width:48%;margin:1%;border-radius:8px}
+#prev{max-width:420px;margin:auto}[hidden]{display:none!important}video{width:100%;max-height:40dvh;object-fit:cover;border-radius:24px}
+#box{position:relative;width:220px;height:220px;margin:20px auto;overflow:hidden;border-radius:50%;box-shadow:0 0 0 8px var(--ac)}
+#cover{position:absolute;inset:0;background:repeating-radial-gradient(circle,#111 0 4px,#333 4px 6px);display:grid;place-items:center;font-size:4rem}
+#qr{background:#fff;padding:12px;width:240px;margin:auto}#qr svg{width:100%;height:auto}
 </style></head><body><main>
-<header><h1>Jahresklang</h1><div><button onclick="show('play')">Spielen</button><button onclick="login()">Admin</button></div></header>
-<section id="play" style="text-align:center"><button onclick="scan()">Karte scannen</button><video id="v" playsinline hidden></video><p id="msg" role="status"></p>
+<h1 id="title">Jahresklang</h1>
+<nav><button onclick="show('play');scan()">▶ Spielen</button><button onclick="login()">⚙ Admin</button></nav>
+<section id="play" style="text-align:center"><p id="hint">Scanne eine Karte</p><button id="go" onclick="scan()">Karte scannen</button><video id="v" playsinline hidden></video><p id="msg" role="status"></p>
 <div id="box"><div id="yt"></div><div id="cover">♪</div></div>
 <button onclick="player&&player.playVideo()">Abspielen</button><button onclick="player&&player.pauseVideo()">Pause</button></section>
 <div id="lock" class="p" hidden><h2>Admin</h2>
-<div id="setup"><input id="owner" placeholder="GitHub-Benutzername"><input id="repo" placeholder="Name des Repositorys"><input id="token" type="password" placeholder="GitHub-Token"></div>
+<div id="setup"><input id="owner" autocapitalize="off" autocorrect="off" placeholder="GitHub-Benutzername"><input id="repo" autocapitalize="off" autocorrect="off" placeholder="Name des Repositorys"><input id="token" type="password" placeholder="GitHub-Token"></div>
 <input id="code" type="password" placeholder="Dein Code (mind. 8 Zeichen)"><button onclick="unlock()">Entsperren</button><button onclick="localStorage.removeItem('login');login()">Neu einrichten</button></div>
 <div id="admin" hidden>
-<div class="p"><h2 id="h">Neue Karte</h2><input id="url" placeholder="YouTube-Link"><input id="name" placeholder="Titel"><input id="who" placeholder="Interpret oder Komponist"><input id="year" type="number" placeholder="Jahr">
+<div id="tabs"><button onclick="tab(0)">Neu</button><button onclick="tab(1)">Karten</button><button onclick="tab(2)">Kategorien</button><button onclick="tab(3)">Design</button><button onclick="tab(4)">Speichern</button></div>
+<div class="p" data-t="0"><h2 id="h">Neue Karte</h2><input id="url" placeholder="YouTube-Link"><input id="name" placeholder="Titel"><input id="who" placeholder="Interpret oder Komponist"><input id="year" type="number" placeholder="Jahr">
 <select id="cat"></select><div id="prev"></div><button onclick="add()">Karte übernehmen</button></div>
-<div class="p"><h2>Kategorie erstellen</h2><input id="cname" placeholder="Name, z. B. Austropop"><select id="tpl"></select>
-<label>Eigene Vorlage hochladen (einmal)<input type="file" accept="image/*" onchange="upload(this)"></label><button onclick="addCat()">Kategorie speichern</button></div>
-<div class="p"><h2>Alle Karten</h2><input id="q" placeholder="Suchen" oninput="list()"><select id="filter" onchange="list()"></select><div id="list"></div></div>
-<div class="p"><h2>Speichern und drucken</h2><button onclick="publish()">Auf GitHub speichern</button><p id="state" role="status"></p>
+<div class="p" data-t="2"><h2>Kategorie erstellen</h2><input id="cname" placeholder="Name, z. B. Austropop"><select id="tpl"></select>
+<label>Eigene Vorlage hochladen (einmal)<input type="file" accept="image/*" onchange="upload(this)"></label><button onclick="addCat()">Kategorie speichern</button><button onclick="delCat()">Ausgewählte Kategorie (Neu) löschen</button></div>
+<div class="p" data-t="1"><h2>Alle Karten</h2><input id="q" placeholder="Suchen" oninput="list()"><select id="filter" onchange="list()"></select><div id="list"></div></div>
+<div class="p" data-t="3"><h2>Design</h2><label>Name<input data-u="title"></label><label>Text beim Spielen<input data-u="hint"></label><label>Text auf dem Scan-Knopf<input data-u="go"></label>
+<label>Hintergrund<input type="color" data-u="bg"></label><label>Knöpfe<input type="color" data-u="ac"></label><label>Felder<input type="color" data-u="card"></label><button onclick="data.ui={};changed()">Zurücksetzen</button></div>
+<div class="p" data-t="4"><h2>Speichern und drucken</h2><button onclick="publish()">Auf GitHub speichern</button><p id="state" role="status"></p>
 <input id="size" type="number" value="65" min="30" max="65" aria-label="Kartengröße in mm"><input id="dx" type="number" value="0" step="0.5" aria-label="Rückseite verschieben in mm">
-<button onclick="pdf()">PDF zum Drucken</button><button onclick="png()">Bilder für Cricut</button></div>
+<button onclick="pdf()">PDF zum Drucken</button><button onclick="png()">Bilder für Cricut</button><h2>Handy verbinden</h2><button onclick="phone()">QR-Code zeigen</button><div id="qr" hidden></div></div>
 </div></main>
 <script>
 const $=id=>document.getElementById(id);
 const BUILT={Sonnenuntergang:['#ef476f','#ffd166'],Meer:['#118ab2','#06d6a0'],Nacht:['#231942','#5e548e'],Wald:['#1b4332','#95d5b2'],Gold:['#8a5a00','#ffd166'],Disco:['#7209b7','#f72585']};
-let data={cards:[],cats:[{name:'Allgemein',tpl:'Sonnenuntergang'}],tpls:{}},gh,edit=null,player,stream,dirty=false;
-function adopt(d){if(!d||!d.cards)return;d.tpls=d.tpls||{};d.cats=d.cats||[];
+let data={ui:{},cards:[],cats:[{name:'Allgemein',tpl:'Sonnenuntergang'}],tpls:{}},gh,edit=null,player,stream,dirty=false;
+function adopt(d){if(!d||!d.cards)return;d.ui=d.ui||{};d.tpls=d.tpls||{};d.cats=d.cats||[];
  if(d.front){d.tpls['Meine alte Vorlage']=d.front;d.cats.push({name:'Allgemein',tpl:'Meine alte Vorlage'})}delete d.front;delete d.back;
  if(!d.cats.length)d.cats=[{name:'Allgemein',tpl:'Sonnenuntergang'}];d.cards.forEach(c=>c.cat=c.cat||d.cats[0].name);data=d}
-function show(id){stop();for(const s of['play','lock','admin'])$(s).hidden=s!=id}
+function show(id){stop();for(const s of['play','lock','admin'])$(s).hidden=s!=id;$('qr').hidden=true}
 function login(){if(gh)return show('admin');show('lock');$('setup').hidden=!!localStorage.login}
 const enc=new TextEncoder,b=a=>btoa(String.fromCharCode(...new Uint8Array(a))),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function key(code,salt){const k=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
@@ -56,14 +64,14 @@ async function unlock(){const code=$('code').value,old=localStorage.login;if(cod
  if(r.ok&&!dirty)adopt(await r.json());
  if(!old){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
   localStorage.login=JSON.stringify({salt:b(salt),iv:b(iv),data:b(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(code,salt),enc.encode(JSON.stringify(gh))))})}
- $('code').value=$('token').value='';show('admin');refresh()}
+ $('code').value=$('token').value='';show('admin');tab(0);refresh()}
 function changed(){dirty=true;try{localStorage.draft=JSON.stringify(data)}catch(e){}$('state').textContent='Noch nicht auf GitHub gespeichert.';refresh()}
 async function publish(){try{const r=await api();if(!r.ok&&r.status!=404)throw 0;const sha=r.ok?(await r.json()).sha:undefined;
  const content=await new Promise(ok=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]);f.readAsDataURL(new Blob([JSON.stringify(data)]))});
  const p=await api(undefined,{method:'PUT',body:JSON.stringify({message:'Karten aktualisiert',content,sha})});if(!p.ok)throw 0;
  dirty=false;localStorage.removeItem('draft');$('state').textContent='Gespeichert.'}catch(e){$('state').textContent='Speichern fehlgeschlagen. Prüfe Internet und Token.'}}
 function opts(el,names,all){const v=el.value;el.replaceChildren(...(all?[new Option('Alle Kategorien','')]:[]),...names.map(n=>new Option(n,n)));if([...el.options].some(o=>o.value==v))el.value=v}
-function refresh(){const n=data.cats.map(c=>c.name);opts($('cat'),n);opts($('filter'),n,true);opts($('tpl'),[...Object.keys(BUILT),...Object.keys(data.tpls)]);list();preview()}
+function refresh(){apply();const n=data.cats.map(c=>c.name);opts($('cat'),n);opts($('filter'),n,true);opts($('tpl'),[...Object.keys(BUILT),...Object.keys(data.tpls)]);list();preview()}
 const load=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=s});
 async function draw(c,side){const k=document.createElement('canvas');k.width=k.height=800;const x=k.getContext('2d');
  const t=(data.cats.find(a=>a.name==c.cat)||data.cats[0]).tpl;
@@ -104,5 +112,20 @@ async function scan(){stop();try{stream=await navigator.mediaDevices.getUserMedi
 function start(id){$('msg').textContent='Erkannt. Tippe auf Abspielen.';if(player)return player.cueVideoById(id);
  window.onYouTubeIframeAPIReady=()=>player=new YT.Player('yt',{width:220,height:220,videoId:id,playerVars:{playsinline:1,controls:0}});
  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s)}
-try{if(localStorage.draft){adopt(JSON.parse(localStorage.draft));dirty=true}else adopt(JSON.parse(localStorage.bm||'null'))}catch(e){}
+const DEF={title:'Jahresklang',hint:'Scanne eine Karte',go:'Karte scannen',bg:'#17112e',ac:'#ff4d6d',card:'#261d47'};
+function apply(){const s={...DEF,...data.ui};for(const k of['title','hint','go'])$(k).textContent=s[k];document.title=s.title;
+ for(const k of['bg','ac','card'])document.documentElement.style.setProperty('--'+k,s[k]);
+ document.querySelectorAll('[data-u]').forEach(e=>{if(e!=document.activeElement)e.value=s[e.dataset.u]})}
+document.querySelectorAll('[data-u]').forEach(e=>e.addEventListener('change',()=>{data.ui[e.dataset.u]=e.value;changed()}));
+function tab(n){document.querySelectorAll('[data-t]').forEach(e=>e.hidden=e.dataset.t!=n);[...$('tabs').children].forEach((e,i)=>e.className=i==n?'on':'')}
+function delCat(){const n=$('cat').value;if(data.cats.length<2)return alert('Eine Kategorie muss bleiben');if(!confirm(`Kategorie ${n} löschen?`))return;
+ data.cats=data.cats.filter(c=>c.name!=n);data.cards.forEach(c=>{if(c.cat==n)c.cat=data.cats[0].name});changed()}
+function phone(){const q=qrcode(0,'L');q.addData(location.href.split('#')[0]+'#l='+btoa(localStorage.login));q.make();$('qr').innerHTML=q.createSvgTag({scalable:true});$('qr').hidden=false}
+if(location.hostname.endsWith('.github.io')){$('owner').value=location.hostname.split('.')[0];$('repo').value=location.pathname.split('/')[1]}
+document.addEventListener('click',()=>{if(matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement){const p=document.documentElement.requestFullscreen?.({navigationUI:'hide'});p&&p.catch(()=>{})}},true);
+try{if(localStorage.draft){adopt(JSON.parse(localStorage.draft));dirty=true}}catch(e){}
+apply();
+if(!dirty)fetch('karten.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&!gh){adopt(d);apply()}}).catch(()=>{});
+if(location.hash.startsWith('#l=')){try{localStorage.login=atob(location.hash.slice(3))}catch(e){}history.replaceState(null,'',location.pathname);login()}else scan();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 </script></body></html>
